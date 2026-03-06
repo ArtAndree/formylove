@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С 8 марта! ❤️ Пиксельная игра (финальная версия)</title>
+    <link href="https://fonts.googleapis.com/css?family=Press+Start+2P&display=swap&subset=cyrillic" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+
+        body {
+            background-color: #000;
+            font-family: 'Press Start 2P', cursive, monospace;
+            color: #ff2a8b;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Анимированные фоновые сердечки */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 10% 20%, #ff2a8b22 2px, transparent 2px),
+                        radial-gradient(circle at 90% 70%, #ff2a8b22 2px, transparent 2px),
+                        radial-gradient(circle at 30% 80%, #ff2a8b22 2px, transparent 2px),
+                        radial-gradient(circle at 70% 30%, #ff2a8b22 2px, transparent 2px);
+            background-size: 100px 100px;
+            pointer-events: none;
+            animation: floatHearts 20s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes floatHearts {
+            0% { background-position: 0 0; }
+            100% { background-position: 100px 100px; }
+        }
+
+        #game-container {
+            width: 1000px;
+            max-width: 100%;
+            background-color: #000;
+            border: 2px solid #ff2a8b;
+            box-shadow: 0 0 20px #ff2a8b, 0 0 40px #ff2a8b22;
+            padding: 20px 10px;
+            position: relative;
+            z-index: 1;
+            transition: box-shadow 0.3s;
+            animation: containerGlow 3s infinite alternate;
+        }
+
+        @keyframes containerGlow {
+            0% { box-shadow: 0 0 10px #ff2a8b, 0 0 20px #ff2a8b22; }
+            100% { box-shadow: 0 0 30px #ff2a8b, 0 0 60px #ff2a8b88; }
+        }
+
+        .screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 600px;
+            width: 100%;
+            background-color: #000;
+            border: 2px solid #ff2a8b;
+            padding: 20px;
+            text-align: center;
+            line-height: 2;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .screen::after {
+            content: '♥';
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            font-size: 20px;
+            color: #ff2a8b33;
+            animation: blinkHeart 2s infinite;
+        }
+
+        @keyframes blinkHeart {
+            0%, 100% { opacity: 0.2; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .pixel-btn {
+            background: #000;
+            border: 2px solid #ff2a8b;
+            color: #ff2a8b;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 16px;
+            padding: 15px 30px;
+            margin: 20px 0;
+            cursor: pointer;
+            box-shadow: 0 0 10px #ff2a8b;
+            text-transform: uppercase;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .pixel-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, #ff2a8b33, transparent);
+            transition: left 0.5s;
+            z-index: -1;
+        }
+
+        .pixel-btn:hover::before {
+            left: 100%;
+        }
+
+        .pixel-btn:active {
+            background: #ff2a8b;
+            color: #000;
+            transform: scale(0.95);
+            box-shadow: 0 0 20px #ff2a8b;
+        }
+
+        .pixel-btn.pulse {
+            animation: pulse 1.2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); background: #000; color: #ff2a8b; }
+            50% { transform: scale(1.05); background: #ff2a8b; color: #000; box-shadow: 0 0 30px #ff2a8b; }
+            100% { transform: scale(1); background: #000; color: #ff2a8b; }
+        }
+
+        .glitch {
+            color: #ff2a8b;
+            font-size: 36px;
+            text-shadow: 0 0 5px #ff2a8b, 0 0 15px #ff2a8b;
+            animation: glitch 3s infinite;
+            margin-bottom: 30px;
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: skew(0deg, 0deg); opacity: 1; text-shadow: 0 0 5px #ff2a8b, 0 0 15px #ff2a8b; }
+            95% { transform: skew(2deg, 1deg); opacity: 0.9; text-shadow: 2px 0 #ff2a8b, -2px 0 #ff2a8b; }
+            96% { transform: skew(-2deg, -1deg); }
+            97% { transform: skew(0deg, 0deg); }
+        }
+
+        /* Карта */
+        .map-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            margin: 30px 0;
+        }
+
+        .level-item {
+            width: 100px;
+            height: 100px;
+            border: 2px solid #ff2a8b;
+            background: #000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            cursor: pointer;
+            box-shadow: 0 0 10px #ff2a8b;
+            transition: transform 0.2s, box-shadow 0.2s;
+            animation: levelFloat 3s infinite alternate;
+        }
+
+        .level-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px #ff2a8b;
+        }
+
+        @keyframes levelFloat {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-5px); }
+        }
+
+        .level-item.completed {
+            opacity: 0.7;
+            border-color: #fff;
+            box-shadow: 0 0 10px #fff;
+            animation: none;
+        }
+
+        .level-item.completed::after {
+            content: "✔";
+            color: #0f0;
+            font-size: 20px;
+            margin-top: 5px;
+            filter: drop-shadow(0 0 5px #0f0);
+        }
+
+        .level-item.locked {
+            opacity: 0.4;
+            pointer-events: none;
+            border-color: #888;
+            box-shadow: 0 0 5px #888;
+            animation: none;
+        }
+
+        /* Конверт с 3D-поворотом и пульсирующим сердцем */
+        .envelope-container {
+            position: relative;
+            width: 320px;
+            height: 240px;
+            margin: 20px auto;
+            cursor: pointer;
+            perspective: 1000px;
+        }
+
+        .envelope {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.8s;
+            transform-style: preserve-3d;
+        }
+
+        .envelope.open {
+            transform: rotateY(180deg);
+        }
+
+        .envelope-front, .envelope-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border: 6px solid #000;
+            box-shadow: 0 0 20px #ff2a8b, 0 0 40px #ff2a8b;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Press Start 2P', monospace;
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        .envelope-front {
+            background: #ff2a8b;
+            color: #000;
+            transform: rotateY(0deg);
+        }
+
+        .envelope-front .heart {
+            font-size: 80px;
+            animation: heartbeat 0.8s infinite ease-in-out;
+            margin-bottom: 20px;
+        }
+
+        .envelope-front .press-text {
+            font-size: 14px;
+            color: #000;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.2); }
+            50% { transform: scale(1.1); }
+            75% { transform: scale(1.3); }
+        }
+
+        .envelope-back {
+            background: #000;
+            border-color: #ff2a8b;
+            color: #ff2a8b;
+            transform: rotateY(180deg);
+            padding: 20px;
+            overflow-y: auto;
+            word-wrap: break-word;
+            font-size: 14px;
+        }
+
+        @keyframes slideUp {
+            0% { transform: translateY(100vh); }
+            100% { transform: translateY(0); }
+        }
+
+        /* Остальные стили (лабиринт, пазл, ловля, сладости, провода) */
+        .maze-canvas-container {
+            position: relative;
+            width: 630px;
+            height: 630px;
+            margin: 20px auto;
+        }
+        #mazeCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            border: 2px solid #ff2a8b;
+            box-shadow: 0 0 20px #ff2a8b;
+            image-rendering: pixelated;
+        }
+        .control-panel {
+            display: flex;
+            gap: 15px;
+            margin: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .control-btn {
+            width: 60px;
+            height: 60px;
+            background: #000;
+            border: 2px solid #ff2a8b;
+            color: #ff2a8b;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 0 10px #ff2a8b;
+            transition: all 0.2s;
+        }
+        .control-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 20px #ff2a8b;
+        }
+        .control-btn:active {
+            background: #ff2a8b;
+            color: #000;
+        }
+
+        .draw-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 70px);
+            gap: 8px;
+            background: #000;
+            padding: 20px;
+            border: 2px solid #ff2a8b;
+            margin: 20px auto;
+            justify-content: center;
+        }
+        .draw-cell {
+            width: 70px;
+            height: 70px;
+            background: #000;
+            border: 2px solid #ff2a8b;
+            cursor: pointer;
+            transition: background 0.1s, transform 0.1s, box-shadow 0.1s;
+        }
+        .draw-cell:hover {
+            transform: scale(0.95);
+            box-shadow: 0 0 15px #ff2a8b;
+        }
+        .draw-cell.active {
+            background: #ff2a8b;
+            box-shadow: 0 0 20px #ff2a8b;
+        }
+
+        .catch-area {
+            position: relative;
+            width: 600px;
+            height: 400px;
+            border: 2px solid #ff2a8b;
+            background: #000;
+            margin: 20px auto;
+            overflow: hidden;
+            box-shadow: 0 0 20px #ff2a8b;
+        }
+        #catcherCanvas {
+            position: absolute;
+            bottom: 10px;
+            width: 80px;
+            height: 50px;
+            image-rendering: pixelated;
+            filter: drop-shadow(0 0 10px #ff2a8b);
+        }
+        .falling-item {
+            position: absolute;
+            font-size: 30px;
+            width: 40px;
+            height: 40px;
+            text-align: center;
+            user-select: none;
+            will-change: transform;
+            filter: drop-shadow(0 0 5px #ff2a8b);
+            animation: sparkle 1s infinite alternate;
+        }
+        @keyframes sparkle {
+            0% { filter: drop-shadow(0 0 2px #ff2a8b); }
+            100% { filter: drop-shadow(0 0 8px #ff2a8b); }
+        }
+
+        .candy-grid-10 {
+            display: grid;
+            grid-template-columns: repeat(10, 50px);
+            gap: 4px;
+            background: #000;
+            padding: 10px;
+            border: 2px solid #ff2a8b;
+            margin: 20px auto;
+            justify-content: center;
+            box-shadow: 0 0 20px #ff2a8b;
+        }
+        .candy-cell-10 {
+            width: 50px;
+            height: 50px;
+            background: #000;
+            border: 2px solid #ff2a8b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .candy-cell-10:hover {
+            transform: scale(1.1);
+            border-color: #fff;
+        }
+
+        .wire-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 80px);
+            gap: 5px;
+            background: #000;
+            padding: 10px;
+            border: 2px solid #ff2a8b;
+            margin: 20px auto;
+            justify-content: center;
+            box-shadow: 0 0 20px #ff2a8b;
+        }
+        .wire-cell {
+            width: 80px;
+            height: 80px;
+            background: #000;
+            border: 2px solid #ff2a8b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            cursor: pointer;
+            user-select: none;
+            color: #ff2a8b;
+            transition: all 0.2s;
+        }
+        .wire-cell:hover {
+            transform: scale(1.05);
+            border-color: #fff;
+        }
+        .wire-cell.fixed {
+            cursor: default;
+        }
+
+        .score {
+            font-size: 20px;
+            margin: 10px;
+            color: #fff;
+            text-shadow: 0 0 5px #ff2a8b;
+        }
+    </style>
+</head>
+<body>
+<div id="game-container"></div>
+
+<script>
+    (function() {
+        // ---------- СОСТОЯНИЕ ----------
+        const GameState = {
+            START: 'start',
+            DESCRIPTION: 'description',
+            MAP: 'map',
+            LEVEL_1: 'level1',
+            LEVEL_2: 'level2',
+            LEVEL_3: 'level3',
+            LEVEL_4: 'level4',
+            LEVEL_5: 'level5',
+            ENVELOPE: 'envelope'
+        };
+
+        let currentState = GameState.START;
+        let completedLevels = [false, false, false, false, false];
+        let envelopeData = { level: 1, compliment: '', gift: '' };
+
+        // ---------- ЛАБИРИНТ ----------
+        const mazeGrid = [
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,0,0,0,1,0,0,0,0,0,1,0,0,0,1],
+            [1,0,1,0,1,0,1,1,1,0,1,0,1,0,1],
+            [1,0,1,0,0,0,1,0,0,0,0,0,1,0,1],
+            [1,0,1,1,1,1,1,0,1,1,1,1,1,0,1],
+            [1,0,0,0,0,0,0,0,1,0,0,0,0,0,1],
+            [1,1,1,0,1,1,1,1,1,0,1,1,1,0,1],
+            [1,0,0,0,1,0,0,0,0,0,1,0,0,0,1],
+            [1,0,1,1,1,0,1,1,1,1,1,0,1,0,1],
+            [1,0,1,0,0,0,1,0,0,0,0,0,1,0,1],
+            [1,0,1,0,1,1,1,0,1,1,1,1,1,0,1],
+            [1,0,0,0,1,0,0,0,1,0,0,0,0,0,1],
+            [1,1,1,0,1,0,1,1,1,0,1,1,1,0,1],
+            [1,0,0,0,0,0,1,0,0,0,0,0,0,0,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ];
+
+        let playerPos = { x: 1, y: 1 };
+        const goalPos = { x: 13, y: 13 };
+
+        // ---------- УРОВЕНЬ 2: НАРИСУЙ СЕРДЦЕ (5x5) ----------
+        const targetHeart = [
+            [0,1,0,1,0],
+            [1,1,1,1,1],
+            [1,1,1,1,1],
+            [0,1,1,1,0],
+            [0,0,1,0,0]
+        ];
+        let heartGrid = Array(5).fill().map(() => Array(5).fill(0));
+
+        function resetHeartGrid() {
+            heartGrid = Array(5).fill().map(() => Array(5).fill(0));
+        }
+
+        function checkHeartWin() {
+            for (let r = 0; r < 5; r++) {
+                for (let c = 0; c < 5; c++) {
+                    if (heartGrid[r][c] !== targetHeart[r][c]) return false;
+                }
+            }
+            return true;
+        }
+
+        // ---------- УРОВЕНЬ 3: ЛОВЛЯ ШАРФИКОВ (с вычитанием) ----------
+        let catchGame = {
+            items: [], 
+            score: 0, 
+            target: 10,   
+            catcherX: 250, 
+            generatorInterval: null,
+            animationFrame: null,
+            lastTimestamp: 0
+        };
+
+        function drawCatcher(ctx) {
+            const w = 80, h = 50;
+            ctx.clearRect(0, 0, w, h);
+            ctx.fillStyle = '#ff2a8b';
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 4;
+            ctx.fillRect(10, 10, 60, 30);
+            ctx.strokeRect(10, 10, 60, 30);
+            ctx.beginPath();
+            ctx.moveTo(20, 8);
+            ctx.lineTo(40, 2);
+            ctx.lineTo(60, 8);
+            ctx.strokeStyle = '#ff2a8b';
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            ctx.fillStyle = '#000';
+            ctx.fillRect(20, 15, 5, 20);
+            ctx.fillRect(35, 15, 5, 20);
+            ctx.fillRect(50, 15, 5, 20);
+        }
+
+        // ---------- УРОВЕНЬ 4: 10x10 с ровно 5 мармеладками ----------
+        let candyGrid = [];
+        let candyFound = 0;
+        function generateCandyGrid() {
+            const sweets = ['🍭', '🍫', '🍪', '🍬', '🍬', '🍭', '🍫', '🍪'];
+            candyGrid = [];
+            for (let i = 0; i < 10; i++) {
+                let row = [];
+                for (let j = 0; j < 10; j++) {
+                    let sweet;
+                    do {
+                        sweet = sweets[Math.floor(Math.random() * sweets.length)];
+                    } while (sweet === '🍬');
+                    row.push(sweet);
+                }
+                candyGrid.push(row);
+            }
+            let placed = 0;
+            while (placed < 5) {
+                let r = Math.floor(Math.random() * 10);
+                let c = Math.floor(Math.random() * 10);
+                if (candyGrid[r][c] !== '🍬') {
+                    candyGrid[r][c] = '🍬';
+                    placed++;
+                }
+            }
+            candyFound = 0;
+        }
+        generateCandyGrid();
+
+        // ---------- УРОВЕНЬ 5: ПРОВОДА (только линии, без пустых клеток) ----------
+        const wireSize = 5;
+        let wireGrid = [];
+
+        function initWireGrid() {
+            wireGrid = [
+                [{ type: 'fixed', char: 'А' }, { type: 'straight', orientation: 0 }, { type: 'straight', orientation: 0 }, { type: 'straight', orientation: 0 }, { type: 'corner', orientation: 1 }],
+                [{ type: 'straight', orientation: 1 }, { type: 'corner', orientation: 0 }, { type: 'corner', orientation: 3 }, { type: 'straight', orientation: 0 }, { type: 'straight', orientation: 1 }],
+                [{ type: 'straight', orientation: 1 }, { type: 'corner', orientation: 1 }, { type: 'corner', orientation: 2 }, { type: 'corner', orientation: 0 }, { type: 'straight', orientation: 1 }],
+                [{ type: 'straight', orientation: 1 }, { type: 'corner', orientation: 2 }, { type: 'corner', orientation: 1 }, { type: 'corner', orientation: 3 }, { type: 'straight', orientation: 1 }],
+                [{ type: 'corner', orientation: 3 }, { type: 'straight', orientation: 0 }, { type: 'straight', orientation: 0 }, { type: 'straight', orientation: 0 }, { type: 'fixed', char: 'Э' }]
+            ];
+            wireGrid[0][0] = { type: 'fixed', char: 'А' };
+            wireGrid[4][4] = { type: 'fixed', char: 'Э' };
+        }
+
+        function getWireChar(cell) {
+            if (cell.type === 'fixed') return cell.char;
+            if (cell.type === 'straight') return cell.orientation === 0 ? '─' : '│';
+            if (cell.type === 'corner') {
+                return ['└', '┘', '┐', '┌'][cell.orientation];
+            }
+            return '?';
+        }
+
+        function checkWireConnection() {
+            let start = null, end = null;
+            for (let i = 0; i < wireSize; i++) {
+                for (let j = 0; j < wireSize; j++) {
+                    if (wireGrid[i][j].type === 'fixed' && wireGrid[i][j].char === 'А') start = [i, j];
+                    if (wireGrid[i][j].type === 'fixed' && wireGrid[i][j].char === 'Э') end = [i, j];
+                }
+            }
+            if (!start || !end) return false;
+
+            function getExits(cell) {
+                if (cell.type === 'fixed') return [0,1,2,3];
+                if (cell.type === 'straight') {
+                    return cell.orientation === 0 ? [2,3] : [0,1];
+                }
+                if (cell.type === 'corner') {
+                    const dirs = [[0,2], [0,3], [1,2], [1,3]];
+                    return dirs[cell.orientation];
+                }
+                return [];
+            }
+
+            const dr = [-1,1,0,0];
+            const dc = [0,0,-1,1];
+            let visited = Array(wireSize).fill().map(() => Array(wireSize).fill(false));
+            let queue = [start];
+            visited[start[0]][start[1]] = true;
+
+            while (queue.length) {
+                let [r, c] = queue.shift();
+                let cell = wireGrid[r][c];
+                let exits = getExits(cell);
+                for (let dir of exits) {
+                    let nr = r + dr[dir];
+                    let nc = c + dc[dir];
+                    if (nr < 0 || nr >= wireSize || nc < 0 || nc >= wireSize) continue;
+                    if (visited[nr][nc]) continue;
+                    let nextCell = wireGrid[nr][nc];
+                    if (!nextCell) continue;
+                    let oppositeDir = dir ^ 1;
+                    let nextExits = getExits(nextCell);
+                    if (nextExits.includes(oppositeDir)) {
+                        visited[nr][nc] = true;
+                        queue.push([nr, nc]);
+                    }
+                }
+            }
+            return visited[end[0]][end[1]];
+        }
+
+        // ---------- КОНВЕРТ (3D с пульсирующим сердцем) ----------
+        function showEnvelope(levelNum, compliment, gift) {
+            envelopeData = { level: levelNum, compliment, gift };
+            currentState = GameState.ENVELOPE;
+            render();
+        }
+
+        function renderEnvelope() {
+            let lvl = envelopeData.level;
+            let msg = `ТЫ МОЛОДЕЦ\nТЫ ПРОШЛА ${lvl} УРОВЕНЬ\n\n${envelopeData.compliment}\n\nПОДАРОК: ${envelopeData.gift}`;
+            if (lvl === 5) {
+                msg = `ТЫ ПРОШЛА ВСЮ ИГРУ! ❤️\n\nТы получила:\n🌸 ЦВЕТЫ\n🧲 МАГНИТИК\n🧣 МИНИ ШАРФИК\n🍬 МАРМЕЛАД\n🎮 ДЖОЙСТИК\n\nС 8 МАРТА, ЛЮБИМАЯ!\n\nТы самая лучшая девушка на свете.\nКрасивая, умная, весёлая, добрая —\nя никого лучше тебя не встречал.\nЯ тебя очень сильно люблю! ❤️`;
+            }
+            let html = `
+                <div id="envelope-screen" class="screen">
+                    <div class="envelope-container">
+                        <div class="envelope" id="env">
+                            <div class="envelope-front">
+                                <div class="heart">♥</div>
+                                <div class="press-text">НАЖМИ</div>
+                            </div>
+                            <div class="envelope-back">
+                                ${msg.replace(/\n/g,'<br>')}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+
+            const env = document.getElementById('env');
+            env.addEventListener('click', function openIt() {
+                env.classList.add('open');
+                // Если это финальный уровень (5), не возвращаем на карту
+                if (lvl !== 5) {
+                    setTimeout(() => {
+                        currentState = GameState.MAP;
+                        render();
+                    }, 8000);
+                }
+            }, { once: true });
+        }
+
+        // ---------- ОСНОВНОЙ РЕНДЕР ----------
+        const container = document.getElementById('game-container');
+
+        function render() {
+            if (currentState === GameState.START) renderStart();
+            else if (currentState === GameState.DESCRIPTION) renderDescription();
+            else if (currentState === GameState.MAP) renderMap();
+            else if (currentState === GameState.LEVEL_1) renderLevel1();
+            else if (currentState === GameState.LEVEL_2) renderLevel2();
+            else if (currentState === GameState.LEVEL_3) renderLevel3();
+            else if (currentState === GameState.LEVEL_4) renderLevel4();
+            else if (currentState === GameState.LEVEL_5) renderLevel5();
+            else if (currentState === GameState.ENVELOPE) renderEnvelope();
+        }
+
+        // ---------- СТАРТ, ОПИСАНИЕ, КАРТА ----------
+        function renderStart() {
+            let html = `
+                <div id="start-screen" class="screen">
+                    <h1 class="glitch">С 8 МАРТА!!!</h1>
+                    <div style="height: 100px;"></div>
+                    <button id="start-to-description" class="pixel-btn pulse" style="display: none;">ИГРАТЬ</button>
+                </div>
+            `;
+            container.innerHTML = html;
+            setTimeout(() => {
+                const btn = document.getElementById('start-to-description');
+                if (btn) btn.style.display = 'inline-block';
+            }, 4000);
+            document.addEventListener('click', function once(e) {
+                if (e.target.id === 'start-to-description') {
+                    currentState = GameState.DESCRIPTION;
+                    render();
+                }
+            }, { once: true });
+        }
+
+        function renderDescription() {
+            let html = `
+                <div id="desc-screen" class="screen">
+                    <p style="color:#ff2a8b; line-height:2; margin-bottom:40px;">
+                        Добро пожаловать!<br><br>
+                        Тебя ждут 5 маленьких уровней.<br>
+                        На каждом уровне нужно выполнить задание.<br>
+                        За это ты получишь комплимент<br>
+                        и небольшой подарок ❤️
+                    </p>
+                    <button id="desc-to-map" class="pixel-btn" style="display: none;">НАЧАТЬ ИГРУ</button>
+                </div>
+            `;
+            container.innerHTML = html;
+            setTimeout(() => {
+                const btn = document.getElementById('desc-to-map');
+                if (btn) btn.style.display = 'inline-block';
+            }, 5000);
+            document.addEventListener('click', function once(e) {
+                if (e.target.id === 'desc-to-map') {
+                    currentState = GameState.MAP;
+                    render();
+                }
+            }, { once: true });
+        }
+
+        function renderMap() {
+            let levelsHtml = '';
+            const symbols = ['🌸', '🧲', '🧣', '🍬', '🎮'];
+            for (let i = 0; i < 5; i++) {
+                let cls = 'level-item';
+                if (completedLevels[i]) cls += ' completed';
+                if (i > 0 && !completedLevels[i-1] && !completedLevels[i]) cls += ' locked';
+                levelsHtml += `<div class="${cls}" data-level="${i+1}">${i+1}<br>${symbols[i]}</div>`;
+            }
+            let html = `
+                <div id="map-screen" class="screen">
+                    <h2 style="color:#ff2a8b; margin-bottom:20px;">ВЫБЕРИ УРОВЕНЬ</h2>
+                    <div class="map-grid">${levelsHtml}</div>
+                </div>
+            `;
+            container.innerHTML = html;
+
+            document.querySelectorAll('.level-item').forEach(el => {
+                if (!el.classList.contains('locked')) {
+                    el.addEventListener('click', (e) => {
+                        let lvl = parseInt(e.currentTarget.dataset.level);
+                        if (lvl === 1) { resetMaze(); currentState = GameState.LEVEL_1; }
+                        else if (lvl === 2) { resetHeartGrid(); currentState = GameState.LEVEL_2; }
+                        else if (lvl === 3) { resetCatch(); currentState = GameState.LEVEL_3; }
+                        else if (lvl === 4) { resetCandy(); currentState = GameState.LEVEL_4; }
+                        else if (lvl === 5) { resetWire(); currentState = GameState.LEVEL_5; }
+                        render();
+                    });
+                }
+            });
+        }
+
+        function resetMaze() { playerPos = { x: 1, y: 1 }; }
+        function resetCatch() {
+            catchGame.score = 0; 
+            catchGame.items = [];
+            if (catchGame.generatorInterval) clearInterval(catchGame.generatorInterval);
+            if (catchGame.animationFrame) cancelAnimationFrame(catchGame.animationFrame);
+        }
+        function resetCandy() { generateCandyGrid(); candyFound = 0; }
+        function resetWire() { initWireGrid(); }
+
+        // ---------- УРОВЕНЬ 1: ЛАБИРИНТ ----------
+        function renderLevel1() {
+            let html = `
+                <div id="level1-screen" class="screen">
+                    <h3>ЛАБИРИНТ: НАЙДИ ЦВЕТЫ 🌸</h3>
+                    <div class="maze-canvas-container">
+                        <canvas id="mazeCanvas" width="630" height="630"></canvas>
+                    </div>
+                    <div class="control-panel">
+                        <button class="control-btn" data-dir="up">↑</button>
+                        <button class="control-btn" data-dir="left">←</button>
+                        <button class="control-btn" data-dir="down">↓</button>
+                        <button class="control-btn" data-dir="right">→</button>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+
+            const canvas = document.getElementById('mazeCanvas');
+            const ctx = canvas.getContext('2d');
+            drawMaze(ctx);
+
+            function drawMaze(ctx) {
+                ctx.clearRect(0, 0, 630, 630);
+                ctx.fillStyle = '#000';
+                ctx.fillRect(0, 0, 630, 630);
+                ctx.strokeStyle = '#ff2a8b';
+                ctx.lineWidth = 4;
+                ctx.imageSmoothingEnabled = false;
+
+                const cellSize = 42;
+
+                for (let row = 0; row < 15; row++) {
+                    for (let col = 0; col < 15; col++) {
+                        if (mazeGrid[row][col] === 0) {
+                            if (row === 0 || mazeGrid[row-1][col] === 1) {
+                                ctx.beginPath();
+                                ctx.moveTo(col * cellSize, row * cellSize);
+                                ctx.lineTo((col+1) * cellSize, row * cellSize);
+                                ctx.stroke();
+                            }
+                            if (row === 14 || mazeGrid[row+1][col] === 1) {
+                                ctx.beginPath();
+                                ctx.moveTo(col * cellSize, (row+1) * cellSize);
+                                ctx.lineTo((col+1) * cellSize, (row+1) * cellSize);
+                                ctx.stroke();
+                            }
+                            if (col === 0 || mazeGrid[row][col-1] === 1) {
+                                ctx.beginPath();
+                                ctx.moveTo(col * cellSize, row * cellSize);
+                                ctx.lineTo(col * cellSize, (row+1) * cellSize);
+                                ctx.stroke();
+                            }
+                            if (col === 14 || mazeGrid[row][col+1] === 1) {
+                                ctx.beginPath();
+                                ctx.moveTo((col+1) * cellSize, row * cellSize);
+                                ctx.lineTo((col+1) * cellSize, (row+1) * cellSize);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+                }
+
+                ctx.font = '36px "Press Start 2P", monospace';
+                ctx.fillStyle = '#ff2a8b';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('♥', playerPos.x * cellSize + cellSize/2, playerPos.y * cellSize + cellSize/2);
+                ctx.fillText('🌸', goalPos.x * cellSize + cellSize/2, goalPos.y * cellSize + cellSize/2);
+            }
+
+            function move(dx, dy) {
+                let nx = playerPos.x + dx;
+                let ny = playerPos.y + dy;
+                if (ny >=0 && ny <15 && nx>=0 && nx<15 && mazeGrid[ny][nx] === 0) {
+                    playerPos.x = nx;
+                    playerPos.y = ny;
+                }
+                if (playerPos.x === goalPos.x && playerPos.y === goalPos.y) {
+                    completedLevels[0] = true;
+                    showEnvelope(1, 'Ты делаешь этот мир красивее ❤️', '🌸 ЦВЕТЫ');
+                } else {
+                    drawMaze(ctx);
+                }
+            }
+
+            document.querySelectorAll('.control-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    let dir = e.target.dataset.dir;
+                    if (dir === 'up') move(0, -1);
+                    else if (dir === 'down') move(0, 1);
+                    else if (dir === 'left') move(-1, 0);
+                    else if (dir === 'right') move(1, 0);
+                });
+            });
+        }
+
+        // ---------- УРОВЕНЬ 2: НАРИСУЙ СЕРДЦЕ ----------
+        function renderLevel2() {
+            let gridHtml = '';
+            for (let r = 0; r < 5; r++) {
+                for (let c = 0; c < 5; c++) {
+                    let activeClass = heartGrid[r][c] ? 'active' : '';
+                    gridHtml += `<div class="draw-cell ${activeClass}" data-row="${r}" data-col="${c}"></div>`;
+                }
+            }
+            let html = `
+                <div id="level2-screen" class="screen">
+                    <h3>НАРИСУЙ СЕРДЦЕ ❤️ (МАГНИТИК)</h3>
+                    <div class="draw-grid">${gridHtml}</div>
+                    <p>Нажимай на клетки, чтобы закрасить их розовым. Сделай как на картинке.</p>
+                    <div style="display: flex; gap: 5px; margin-top: 10px;">
+                        <div style="width: 20px; height: 20px; background: #ff2a8b;"></div><span style="color:#fff;">- розовый</span>
+                        <div style="width: 20px; height: 20px; background: #000; border:2px solid #ff2a8b; margin-left:20px;"></div><span style="color:#fff;">- чёрный</span>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+
+            const cells = document.querySelectorAll('.draw-cell');
+            cells.forEach(cell => {
+                cell.addEventListener('click', (e) => {
+                    let row = parseInt(e.target.dataset.row);
+                    let col = parseInt(e.target.dataset.col);
+                    heartGrid[row][col] = heartGrid[row][col] ? 0 : 1;
+                    if (heartGrid[row][col]) {
+                        e.target.classList.add('active');
+                    } else {
+                        e.target.classList.remove('active');
+                    }
+                    if (checkHeartWin()) {
+                        completedLevels[1] = true;
+                        showEnvelope(2, 'Ты нарисовала сердечко! ❤️', '🧲 МАГНИТИК');
+                    }
+                });
+            });
+        }
+
+        // ---------- УРОВЕНЬ 3: ЛОВЛЯ ШАРФИКОВ (с вычитанием) ----------
+        function renderLevel3() {
+            catchGame.score = 0;
+            catchGame.items = [];
+            let html = `
+                <div id="level3-screen" class="screen">
+                    <h3>ПОЙМАЙ 10 ШАРФИКОВ 🧣</h3>
+                    <div class="catch-area" id="catch-area">
+                        <canvas id="catcherCanvas" width="80" height="50"></canvas>
+                    </div>
+                    <div class="control-panel">
+                        <button class="control-btn" id="move-left">←</button>
+                        <button class="control-btn" id="move-right">→</button>
+                    </div>
+                    <div id="catch-score" class="score">Шарфиков: 0/10</div>
+                </div>
+            `;
+            container.innerHTML = html;
+
+            const area = document.getElementById('catch-area');
+            const catcherCanvas = document.getElementById('catcherCanvas');
+            const ctxCatcher = catcherCanvas.getContext('2d');
+            drawCatcher(ctxCatcher);
+
+            const scoreDiv = document.getElementById('catch-score');
+            let catcherX = 250;
+            catcherCanvas.style.left = catcherX + 'px';
+
+            document.getElementById('move-left').addEventListener('click', () => {
+                catcherX = Math.max(10, catcherX - 40);
+                catcherCanvas.style.left = catcherX + 'px';
+            });
+            document.getElementById('move-right').addEventListener('click', () => {
+                catcherX = Math.min(510, catcherX + 40);
+                catcherCanvas.style.left = catcherX + 'px';
+            });
+
+            catchGame.generatorInterval = setInterval(() => {
+                if (currentState !== GameState.LEVEL_3) { 
+                    clearInterval(catchGame.generatorInterval); 
+                    return; 
+                }
+                let type = Math.random();
+                let emoji = '❄️';
+                if (type < 0.33) emoji = '❤️';
+                else if (type < 0.66) emoji = '🧣';
+                else emoji = '❄️';
+                let item = {
+                    emoji: emoji,
+                    x: Math.random() * 560,
+                    y: 10,
+                    id: Date.now() + Math.random(),
+                    element: null
+                };
+                catchGame.items.push(item);
+                let div = document.createElement('div');
+                div.className = 'falling-item';
+                div.id = 'item-' + item.id;
+                div.style.left = item.x + 'px';
+                div.style.top = item.y + 'px';
+                div.textContent = emoji;
+                area.appendChild(div);
+                item.element = div;
+            }, 800);
+
+            let lastTime = performance.now();
+            function animate() {
+                if (currentState !== GameState.LEVEL_3) return;
+                let now = performance.now();
+                let delta = now - lastTime;
+                lastTime = now;
+                let step = delta * 0.1;
+
+                catchGame.items.forEach(item => {
+                    if (!item.element) return;
+                    item.y += step;
+                    item.element.style.top = item.y + 'px';
+
+                    if (item.y >= 340 && item.y <= 390 && item.x >= catcherX-20 && item.x <= catcherX+80) {
+                        if (item.emoji === '🧣') {
+                            catchGame.score = Math.min(catchGame.score + 1, catchGame.target);
+                        } else {
+                            catchGame.score = Math.max(0, catchGame.score - 1);
+                        }
+                        scoreDiv.innerText = `Шарфиков: ${catchGame.score}/10`;
+                        item.element.remove();
+                        catchGame.items = catchGame.items.filter(i => i.id !== item.id);
+                        if (catchGame.score >= 10) {
+                            completedLevels[2] = true;
+                            clearInterval(catchGame.generatorInterval);
+                            cancelAnimationFrame(catchGame.animationFrame);
+                            showEnvelope(3, 'ТЫ СОГРЕЛА МОЕ СЕРДЦЕ ❤️', '🧣 МИНИ ШАРФИК');
+                            return;
+                        }
+                    } else if (item.y > 450) {
+                        item.element.remove();
+                        catchGame.items = catchGame.items.filter(i => i.id !== item.id);
+                    }
+                });
+
+                catchGame.animationFrame = requestAnimationFrame(animate);
+            }
+
+            lastTime = performance.now();
+            catchGame.animationFrame = requestAnimationFrame(animate);
+        }
+
+        // ---------- УРОВЕНЬ 4: НАЙДИ 5 МАРМЕЛАДОК (10x10) ----------
+        function renderLevel4() {
+            let gridHtml = '';
+            for (let r = 0; r < 10; r++) {
+                for (let c = 0; c < 10; c++) {
+                    gridHtml += `<div class="candy-cell-10" data-row="${r}" data-col="${c}">${candyGrid[r][c]}</div>`;
+                }
+            }
+            let html = `
+                <div id="level4-screen" class="screen">
+                    <h3>НАЙДИ 5 МАРМЕЛАДОК 🍬 (10x10)</h3>
+                    <div class="candy-grid-10">${gridHtml}</div>
+                    <div id="candy-score" class="score">Найдено: ${candyFound}/5</div>
+                </div>
+            `;
+            container.innerHTML = html;
+
+            const scoreDiv = document.getElementById('candy-score');
+            document.querySelectorAll('.candy-cell-10').forEach(cell => {
+                cell.addEventListener('click', (e) => {
+                    let row = parseInt(e.target.dataset.row);
+                    let col = parseInt(e.target.dataset.col);
+                    if (candyGrid[row][col] === '🍬') {
+                        candyFound++;
+                        candyGrid[row][col] = '✓';
+                        e.target.textContent = '✓';
+                        e.target.style.opacity = '0.5';
+                        e.target.style.pointerEvents = 'none';
+                        scoreDiv.innerText = `Найдено: ${candyFound}/5`;
+                        if (candyFound >= 5) {
+                            completedLevels[3] = true;
+                            showEnvelope(4, 'ТЫ САМАЯ СЛАДКАЯ ❤️', '🍬 МАРМЕЛАД');
+                        }
+                    } else {
+                        e.target.style.borderColor = '#ff0000';
+                        setTimeout(()=> e.target.style.borderColor = '#ff2a8b', 200);
+                    }
+                });
+            });
+        }
+
+        // ---------- УРОВЕНЬ 5: ПРОВОДА (только линии, без пустот) ----------
+        function renderLevel5() {
+            let gridHtml = '';
+            for (let r = 0; r < wireSize; r++) {
+                for (let c = 0; c < wireSize; c++) {
+                    let cell = wireGrid[r][c];
+                    let char = getWireChar(cell);
+                    let classes = 'wire-cell';
+                    if (cell.type === 'fixed') classes += ' fixed';
+                    gridHtml += `<div class="${classes}" data-row="${r}" data-col="${c}">${char}</div>`;
+                }
+            }
+            let html = `
+                <div id="level5-screen" class="screen">
+                    <h3>СОЕДИНИ АРТЁМА (А) И ЭЛЮ (Э) ПРОВОДАМИ</h3>
+                    <div class="wire-grid">${gridHtml}</div>
+                    <p>Нажимай на сегменты, чтобы повернуть. Проведи непрерывную линию.</p>
+                </div>
+            `;
+            container.innerHTML = html;
+
+            document.querySelectorAll('.wire-cell:not(.fixed)').forEach(cell => {
+                cell.addEventListener('click', (e) => {
+                    let row = parseInt(e.target.dataset.row);
+                    let col = parseInt(e.target.dataset.col);
+                    let cellData = wireGrid[row][col];
+                    if (cellData.type === 'straight') {
+                        cellData.orientation = 1 - cellData.orientation;
+                    } else if (cellData.type === 'corner') {
+                        cellData.orientation = (cellData.orientation + 1) % 4;
+                    }
+                    e.target.textContent = getWireChar(cellData);
+                    if (checkWireConnection()) {
+                        completedLevels[4] = true;
+                        showEnvelope(5, 'Ты соединила наши сердца! ❤️', '🎮 ДЖОЙСТИК');
+                    }
+                });
+            });
+        }
+
+        initWireGrid();
+        render();
+    })();
+</script>
+</body>
+</html>
